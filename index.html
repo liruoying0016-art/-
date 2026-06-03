@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>求签问运 - 青花瓷签筒抽签小程序</title>
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+
+  <style>
+    /* 补全基础 CSS 变量与青花瓷主题配色 */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK SC", sans-serif;
+      --font-serif: "Georgia", "Times New Roman", "Source Han Serif SC", "Noto Serif CJK SC", serif;
+      --color-text-primary: #2c3e50;
+      --color-text-secondary: #7f8c8d;
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f4f7f6;
+      --color-border-secondary: #bdc3c7;
+      --color-border-tertiary: #e2e8f0;
+      --border-radius-md: 6px;
+      --border-radius-lg: 12px;
+    }
+
+    /* 屏幕阅读器无障碍隐藏样式 */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* 以下为原网页样式 */
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background-color: #f0f4f8;} /* 增加背景色烘托页面居中效果 */
+    .wrap{max-width:480px;margin:2rem auto;padding:1.5rem 1rem;font-family:var(--font-sans);background: #fff;border-radius: var(--border-radius-lg);box-shadow: 0 4px 20px rgba(0,0,0,0.05);}
+    .header{text-align:center;margin-bottom:1.25rem}
+    .header h1{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+    .header p{font-size:13px;color:var(--color-text-secondary);margin-top:4px}
+    .tube-area{display:flex;flex-direction:column;align-items:center;margin-bottom:1.25rem;cursor:pointer;user-select:none}
+    .draw-btn{margin-top:14px;padding:9px 36px;font-size:15px;font-weight:500;color:var(--color-text-primary);background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;transition:background .15s}
+    .draw-btn:hover{background:var(--color-background-secondary)}
+    .draw-btn:active{transform:scale(.97)}
+    .result-wrap{overflow:hidden;transition:max-height .5s cubic-bezier(.4,0,.2,1),opacity .4s ease;max-height:0;opacity:0;margin-bottom:0}
+    .result-wrap.open{max-height:900px;opacity:1;margin-bottom:1.25rem}
+    .result-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+    .res-head{text-align:center;margin-bottom:12px}
+    .res-num{display:inline-block;font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:2px 10px;margin-bottom:7px}
+    .res-name{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+    .res-level{font-size:13px;font-weight:500;margin-top:3px}
+    .lv-uu{color:#0F6E56}.lv-uj{color:#3B6D11}.lv-zp{color:#BA7517}.lv-xx{color:#A32D2D}
+    .poem{font-size:15px;line-height:2.1;text-align:center;letter-spacing:2px;color:var(--color-text-primary);padding:10px 0;font-family:var(--font-serif)}
+    hr.div{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:11px 0}
+    .info-row{margin-bottom:9px}
+    .info-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:3px}
+    .info-text{font-size:14px;color:var(--color-text-primary);line-height:1.7}
+    .collapse-btn{width:100%;margin-top:12px;padding:8px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);background:transparent;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;gap:6px}
+    .collapse-btn:hover{background:var(--color-background-secondary)}
+    .hist-title{font-size:14px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+    .hist-clear{font-size:12px;color:var(--color-text-secondary);cursor:pointer;background:none;border:none;padding:0}
+    .hist-clear:hover{color:var(--color-text-primary)}
+    .hist-empty{font-size:13px;color:var(--color-text-secondary);text-align:center;padding:14px 0}
+    .hist-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);transition:opacity .2s}
+    .hist-item:last-child{border-bottom:none}
+    .hist-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .hist-info{flex:1;min-width:0}
+    .hist-name{font-size:14px;color:var(--color-text-primary)}
+    .hist-meta{font-size:12px;color:var(--color-text-secondary);margin-top:1px}
+    .hist-lv{font-size:12px;font-weight:500;flex-shrink:0}
+    .hist-del{flex-shrink:0;background:none;border:none;cursor:pointer;color:var(--color-text-secondary);padding:2px 4px;border-radius:4px;font-size:14px;line-height:1;opacity:0.5;transition:opacity .15s}
+    .hist-del:hover{opacity:1;color:#A32D2D}
+  </style>
+</head>
+<body>
+
+<h2 class="sr-only">青花瓷签筒抽签小程序</h2>
+<div class="wrap">
+  <div class="header">
+    <h1>求签问运</h1>
+    <p>静心默念所求之事，摇动签筒</p>
+  </div>
+  <div class="tube-area" id="tubeArea" onclick="startDraw()">
+    <canvas id="tubeCanvas" width="120" height="180"></canvas>
+    <button class="draw-btn" onclick="event.stopPropagation();startDraw()">摇 签</button>
+  </div>
+  <div class="result-wrap" id="resultWrap">
+    <div class="result-card">
+      <div class="res-head">
+        <div class="res-num" id="rNum"></div>
+        <div class="res-name" id="rName"></div>
+        <div class="res-level" id="rLevel"></div>
+      </div>
+      <div class="poem" id="rPoem"></div>
+      <hr class="div">
+      <div class="info-row"><div class="info-label">签释</div><div class="info-text" id="rExplain"></div></div>
+      <div class="info-row"><div class="info-label">事业</div><div class="info-text" id="rWork"></div></div>
+      <div class="info-row"><div class="info-label">姻缘</div><div class="info-text" id="rLove"></div></div>
+      <div class="info-row"><div class="info-label">提示</div><div class="info-text" id="rTip"></div></div>
+      <button class="collapse-btn" onclick="collapseResult()">
+        <i class="ti ti-chevron-up" style="font-size:14px" aria-hidden="true"></i> 收起签文
+      </button>
+    </div>
+  </div>
+  <div class="hist-section">
+    <div class="hist-title">
+      <span>历史记录</span>
+      <button class="hist-clear" onclick="clearHist()">全部清空</button>
+    </div>
+    <div id="histList"><div class="hist-empty">暂无记录</div></div>
+  </div>
+</div>
+
+<script>
+const LOTS=[
+  {num:"第一签",name:"乾卦·开泰",level:"上上",lvCls:"lv-uu",dotColor:"#0F6E56",poem:"天行健兮自强行\n云开雾散见日明\n时来运转非偶然\n一往无前志必成",explain:"上上大吉，天道刚健，所求之事顺势而为，自有天助。",work:"时机成熟，大展宏图之际。积极推进，贵人相助，事业蒸蒸日上。",love:"有情人终成眷属。单身者将遇良缘，有伴者感情升温。",tip:"宜：进取、出行、谋事。凡事坚持，不可半途而废。"},
+  {num:"第二签",name:"坤卦·厚德",level:"上吉",lvCls:"lv-uj",dotColor:"#3B6D11",poem:"大地宽厚载万物\n默默耕耘终有秋\n柔中带刚行正道\n功成名就福自来",explain:"上吉好签，厚积薄发。脚踏实地，积累终有回报。",work:"稳中求进乃上策。踏实做事，机会在坚持中自然到来。",love:"感情需细心呵护，付出真心，收获亦真。",tip:"宜：稳步推进、积累学习。忌：急功近利、轻举妄动。"},
+  {num:"第三签",name:"屯卦·初生",level:"中平",lvCls:"lv-zp",dotColor:"#BA7517",poem:"万物初生多艰辛\n破土而出见天真\n坚忍不拔终有时\n风雨过后彩虹临",explain:"如同种子破土，过程虽不易，坚持则终有成就之日。",work:"正处起步阶段，困难较多。耐心坚持，切勿因挫折退缩。",love:"感情起步不易，需双方共同经营。",tip:"宜：坚持、寻求帮助。多请教有经验之人，可少走弯路。"},
+  {num:"第四签",name:"需卦·等待",level:"中平",lvCls:"lv-zp",dotColor:"#BA7517",poem:"云中雨意正浓时\n且待天晴再出行\n时机未至莫强求\n守得云开见月明",explain:"时机尚未成熟，宜守不宜攻，静待良机方为上策。",work:"当前不宜大动，暂且蓄力。待时机成熟再出手，事半功倍。",love:"缘分需要时间，勿催勿急。顺其自然，好事自然会来。",tip:"宜：等待、学习充电。忌：冒进、强行推进。"},
+  {num:"第五签",name:"明夷·韬光",level:"中平",lvCls:"lv-zp",dotColor:"#BA7517",poem:"明珠暂掩沙砾中\n待到时来自放光\n低调处世养深志\n厚积薄发笑春风",explain:"时运暂不顺遂，宜低调行事，积蓄实力，待时而动。",work:"不宜张扬，默默努力最为重要。外部环境有变数，需谨慎应对。",love:"感情宜内敛，细水长流，日久见人心。",tip:"宜：内修、学习、低调. 忌：张扬、冒险投机。"},
+  {num:"第六签",name:"剥卦·转化",level:"下下",lvCls:"lv-xx",dotColor:"#A32D2D",poem:"山崩石裂天地变\n旧去新来自有时\n祸兮福所倚之处\n冬去春来待花开",explain:"当下处于低谷，然塞翁失马焉知非福，危中有机，需沉着应对。",work:"近期事业遇阻，谨慎行事，避免重大决策。保存实力，等待转机。",love:"感情遇波折，冷静处理，切勿冲动，以退为进或为上策。",tip:"宜：静守、反思、调整方向。忌：冒险、与人争执。"},
+  {num:"第七签",name:"泰卦·亨通",level:"上上",lvCls:"lv-uu",dotColor:"#0F6E56",poem:"天地交泰万物生\n和气致祥百事兴\n阴阳调和运自顺\n福寿双全喜盈门",explain:"上上大吉，天地交泰，诸事顺遂，福气临门，所求皆可成就。",work:"运势大旺，是进取的好时机。大胆行事，必有丰厚收获。",love:"桃花运旺，感情甜蜜。单身者有机遇良缘，有伴者感情更加稳固。",tip:"宜：出行、谋事、合作。诸事皆宜，好好把握此番好运。"},
+  {num:"第八签",name:"离卦·光明",level:"上吉",lvCls:"lv-uj",dotColor:"#3B6D11",poem:"烈火光明照四方\n智慧如炬破迷茫\n凤凰涅槃终再生\n光辉前程在前方",explain:"光明之象，智慧与热情是你的武器，勇往直前，前途一片光明。",work:"才华得以施展，发挥自身优势，升职加薪可期。",love:"感情热烈充满活力，相互吸引力强。珍惜眼前人，用心经营。",tip:"宜：展示才能、创新尝试、社交扩圈。热情是最大的魅力。"}
+];
+
+const WEIGHTS=[2,2,1.5,1.5,1.5,1,2,2];
+let history=[];
+let animId=null,idleAnimId=null,drawing=false;
+let sticks=[];
+
+const canvas=document.getElementById('tubeCanvas');
+const ctx=canvas.getContext('2d');
+const W=120,H=180,CX=W/2;
+const TUBE={x:22,y:80,w:76,h:72,rimX:18,rimY:74,rimW:84,rimH:10};
+const STICK_COLORS=['#c8a030','#b87040','#d4a820','#c08050','#bf9030','#ca8820','#d4aa40','#b86030','#c09838'];
+
+function initSticks(){
+  sticks=[];
+  for(let i=0;i<9;i++){
+    const baseX=CX-22+(i/8)*44+(Math.random()-0.5)*5;
+    const tilt=(Math.random()-0.5)*0.5;
+    sticks.push({baseX,baseY:TUBE.y+4,len:68+Math.floor(Math.random()*18),tilt,color:STICK_COLORS[i%STICK_COLORS.length],thick:3.5+Math.random()*1.2,idlePhase:Math.random()*Math.PI*2,idleFreq:0.6+Math.random()*0.5,shakeMag:0,shakeFreq:0,shakePhase:0,shakeDecay:0,shakeStart:0,targetTilt:tilt});
+  }
+}
+
+function randomiseShakeParams(){
+  const now=performance.now();
+  sticks.forEach(s=>{
+    s.shakeMag=(0.12+Math.random()*0.22)*(Math.random()<0.5?1:-1);
+    s.shakeFreq=4+Math.random()*4;
+    s.shakePhase=Math.random()*Math.PI*2;
+    s.shakeDecay=0.003+Math.random()*0.003;
+    s.shakeStart=now;
+    s.targetTilt=(Math.random()-0.5)*0.52;
+  });
+}
+
+function drawStick(s,tubAngle,now,idleT){
+  const elapsed=(now-s.shakeStart)*0.001;
+  const decay=Math.exp(-s.shakeDecay*1000*elapsed*0.8);
+  let tilt;
+  if(s.shakeStart>0&&decay>=0.015){
+    const osc=Math.sin(s.shakeFreq*elapsed*Math.PI*2+s.shakePhase)*decay;
+    tilt=s.targetTilt+(s.tilt-s.targetTilt)*decay+s.shakeMag*osc;
+  } else {
+    tilt=s.targetTilt+Math.sin(idleT*s.idleFreq+s.idlePhase)*0.012;
+  }
+  ctx.save();
+  ctx.translate(s.baseX,s.baseY);
+  ctx.rotate(tilt+tubAngle);
+  ctx.fillStyle=s.color;
+  ctx.fillRect(-s.thick/2,-s.len,s.thick,s.len);
+  ctx.fillStyle='rgba(255,255,255,0.28)';
+  ctx.fillRect(-s.thick/2+0.5,-s.len,1,s.len);
+  ctx.fillStyle='#cc2200';
+  ctx.fillRect(-s.thick/2,-s.len,s.thick,6);
+  ctx.restore();
+}
+
+function drawTube(shakeAngle){
+  ctx.save();
+  ctx.translate(CX,CX);ctx.rotate(shakeAngle);ctx.translate(-CX,-CX);
+  const {x,y,w,h,rimX,rimY,rimW,rimH}=TUBE;
+  ctx.fillStyle='#eef3fa';ctx.beginPath();ctx.roundRect(x,y,w,h,[0,0,8,8]);ctx.fill();
+  ctx.strokeStyle='#a0b8d8';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h,[0,0,8,8]);ctx.stroke();
+  ctx.save();ctx.beginPath();ctx.roundRect(x+1,y+1,w-2,h-2,[0,0,7,7]);ctx.clip();
+  ctx.fillStyle='#1a44aa';ctx.globalAlpha=0.10;
+  [{cx:CX-18,cy:y+22},{cx:CX+16,cy:y+18},{cx:CX+4,cy:y+50},{cx:CX-22,cy:y+52},{cx:CX+24,cy:y+58}].forEach(f=>{
+    for(let p=0;p<5;p++){const a=p/5*Math.PI*2;ctx.beginPath();ctx.ellipse(f.cx+Math.cos(a)*6,f.cy+Math.sin(a)*6,3,5.5,a,0,Math.PI*2);ctx.fill();}
+    ctx.beginPath();ctx.arc(f.cx,f.cy,2.8,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=0.08;ctx.strokeStyle='#1a44aa';ctx.lineWidth=0.9;
+  ctx.beginPath();ctx.moveTo(x+8,y+36);ctx.bezierCurveTo(x+20,y+28,x+40,y+44,x+52,y+32);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+44,y+54);ctx.bezierCurveTo(x+54,y+46,x+64,y+60,x+60,y+68);ctx.stroke();
+  ctx.globalAlpha=0.07;ctx.lineWidth=0.7;
+  [y+8,y+68].forEach(ly=>{ctx.beginPath();ctx.moveTo(x+6,ly);ctx.lineTo(x+w-6,ly);ctx.stroke();});
+  ctx.globalAlpha=0.2;ctx.fillStyle='rgba(255,255,255,1)';ctx.fillRect(x+6,y+2,7,h-4);
+  ctx.globalAlpha=1;ctx.restore();
+  ctx.fillStyle='#e2eaf6';ctx.beginPath();ctx.roundRect(rimX,rimY,rimW,rimH,4);ctx.fill();
+  ctx.strokeStyle='#a0b8d8';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(rimX,rimY,rimW,rimH,4);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.fillRect(rimX+6,rimY+2,8,rimH-4);
+  ctx.restore();
+}
+
+let shakeStartTime=0,shakeDur=0,shakeMagGlobal=0,shakeFreqGlobal=0,shaking=false;
+
+function drawScene(now){
+  ctx.clearRect(0,0,W,H);
+  const idleT=now*0.001;
+  let tubAngle=0;
+  if(shaking){
+    const p=Math.min((now-shakeStartTime)/shakeDur,1);
+    const decay=Math.sin(p*Math.PI);
+    tubAngle=Math.sin(p*Math.PI*shakeFreqGlobal)*shakeMagGlobal*decay;
+    if(p>=1) shaking=false;
+  }
+  sticks.forEach(s=>drawStick(s,tubAngle,now,idleT));
+  drawTube(tubAngle);
+}
+
+function startIdleAnim(){
+  if(idleAnimId) return;
+  function frame(now){idleAnimId=requestAnimationFrame(frame);drawScene(now);}
+  idleAnimId=requestAnimationFrame(frame);
+}
+
+function weightedRandom(){
+  const total=WEIGHTS.reduce((a,b)=>a+b,0);let r=Math.random()*total;
+  for(let i=0;i<WEIGHTS.length;i++){r-=WEIGHTS[i];if(r<=0)return i;}
+  return WEIGHTS.length-1;
+}
+
+function startDraw(){
+  if(drawing) return;
+  drawing=true;
+  collapseResult();
+  shakeDur=600+Math.random()*300;
+  shakeMagGlobal=0.18+Math.random()*0.16;
+  shakeFreqGlobal=4+Math.random()*3;
+  shakeStartTime=performance.now();
+  shaking=true;
+  randomiseShakeParams();
+  if(!idleAnimId) startIdleAnim();
+  setTimeout(()=>{
+    const idx=weightedRandom();
+    showResult(LOTS[idx]);
+    addHistory(LOTS[idx]);
+    drawing=false;
+  },shakeDur+80);
+}
+
+function showResult(lot){
+  document.getElementById('rNum').textContent=lot.num;
+  document.getElementById('rName').textContent=lot.name;
+  const lv=document.getElementById('rLevel');
+  lv.textContent=`【 ${lot.level} 】`;
+  lv.className='res-level '+lot.lvCls;
+  document.getElementById('rPoem').innerHTML=lot.poem.replace(/\n/g,'<br>');
+  document.getElementById('rExplain').textContent=lot.explain;
+  document.getElementById('rWork').textContent=lot.work;
+  document.getElementById('rLove').textContent=lot.love;
+  document.getElementById('rTip').textContent=lot.tip;
+  document.getElementById('resultWrap').classList.add('open');
+}
+
+function collapseResult(){document.getElementById('resultWrap').classList.remove('open');}
+
+function addHistory(lot){
+  const now=new Date();
+  const t=`${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  history.unshift({lot,time:t,id:Date.now()});
+  if(history.length>20) history.pop();
+  renderHistory();
+}
+
+function deleteHistItem(id){
+  const el=document.querySelector(`[data-hid="${id}"]`);
+  if(el){
+    el.style.opacity='0';
+    el.style.transform='translateX(16px)';
+    setTimeout(()=>{
+      history=history.filter(h=>h.id!==id);
+      renderHistory();
+    },200);
+  }
+}
+
+function renderHistory(){
+  const el=document.getElementById('histList');
+  if(!history.length){el.innerHTML='<div class="hist-empty">暂无记录</div>';return;}
+  el.innerHTML=history.map(h=>`
+    <div class="hist-item" data-hid="${h.id}" style="transition:opacity .2s,transform .2s">
+      <div class="hist-dot" style="background:${h.lot.dotColor}"></div>
+      <div class="hist-info">
+        <div class="hist-name">${h.lot.name}</div>
+        <div class="hist-meta">${h.lot.num} · ${h.time}</div>
+      </div>
+      <div class="hist-lv ${h.lot.lvCls}">${h.lot.level}</div>
+      <button class="hist-del" onclick="deleteHistItem(${h.id})" title="删除此条">✕</button>
+    </div>`).join('');
+}
+
+function clearHist(){history=[];renderHistory();}
+
+initSticks();
+startIdleAnim();
+</script>
+
+</body>
+</html>
